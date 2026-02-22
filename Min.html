@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Min Finance - Ultimate Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --accent: #4cc9f0;
+            --text-main: #2b2d42;
+            --text-light: #8d99ae;
+            --success: #06d6a0;
+            --danger: #ef476f;
+            --receivable: #4895ef;
+            --radius: 20px;
+            --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            background-image: radial-gradient(#dbe1e8 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid #fff;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar { display: flex; flex-direction: column; gap: 24px; }
+        
+        .avatar-box {
+            position: relative; width: 110px; height: 110px; margin: 0 auto 15px;
+        }
+        .avatar-img {
+            width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+            border: 4px solid #fff; box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+        }
+        .badge-vip {
+            position: absolute; bottom: 0; right: 0; background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 800; border: 2px solid #fff;
+        }
+
+        .info-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #555; padding: 6px 0; }
+        .info-row i { color: var(--primary); width: 20px; text-align: center; }
+
+        /* --- MAIN AREA --- */
+        .main-content { display: flex; flex-direction: column; gap: 24px; }
+
+        /* Header Net Worth */
+        .header-card {
+            background: linear-gradient(120deg, var(--primary-dark), var(--primary));
+            color: white; padding: 30px; position: relative; overflow: hidden;
+            display: grid; grid-template-columns: 2fr 1fr; align-items: center; gap: 20px;
+        }
+        .header-bg-icon {
+            position: absolute; right: -20px; bottom: -40px; font-size: 150px; opacity: 0.1; color: white;
+        }
+        .nw-label { font-size: 14px; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+        .nw-amount { font-size: 48px; font-weight: 800; line-height: 1.1; margin: 10px 0; letter-spacing: -1px; }
+        
+        /* Goal Progress */
+        .goal-box { background: rgba(255,255,255,0.15); padding: 20px; border-radius: 16px; backdrop-filter: blur(5px); }
+        .progress-bar-bg { background: rgba(0,0,0,0.2); height: 8px; border-radius: 10px; margin: 10px 0; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--success); width: 0%; transition: width 1s ease; }
+        .goal-text { font-size: 12px; display: flex; justify-content: space-between; }
+
+        /* --- DASHBOARD WIDGETS --- */
+        .dashboard-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+        /* Inputs */
+        .section-title { font-size: 15px; font-weight: 700; margin-bottom: 15px; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .input-grid { display: grid; gap: 15px; }
+        
+        .input-box {
+            background: #f8f9fa; padding: 12px 15px; border-radius: 12px; border: 1px solid #e9ecef; transition: 0.2s;
+        }
+        .input-box:focus-within { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1); }
+        .input-label { font-size: 11px; font-weight: 600; color: var(--text-light); display: block; margin-bottom: 4px; text-transform: uppercase; }
+        .clean-input {
+            width: 100%; border: none; background: transparent; font-size: 16px; font-weight: 700; color: var(--text-main); outline: none;
+        }
+        
+        /* Special Colors for Inputs */
+        .box-cash { border-left: 4px solid var(--primary); }
+        .box-bank { border-left: 4px solid var(--accent); }
+        .box-rec { border-left: 4px solid var(--receivable); background: #f0f7ff; }
+        .box-rec .clean-input { color: #2168c4; }
+        .box-debt { border-left: 4px solid var(--danger); background: #fff5f5; }
+        .box-debt .clean-input { color: var(--danger); }
+
+        /* NEW GOAL GRID */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 cột */
+            gap: 12px;
+        }
+        .month-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.2s;
+        }
+        .month-item:hover { background: #fff; border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .month-label { font-size: 11px; font-weight: 600; color: #888; margin-bottom: 4px; }
+        .month-input {
+            width: 100%; border: none; background: transparent; font-size: 14px; font-weight: 700; color: var(--primary); outline: none;
+        }
+
+        /* Transactions Summary Box */
+        .trans-summary { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-bottom: 20px; 
+        }
+        .summary-item { 
+            padding: 15px; 
+            border-radius: 16px; 
+            text-align: center; 
+            transition: transform 0.2s;
+        }
+        .summary-item:hover { transform: translateY(-2px); }
+        .summary-item.inc { background: #e6fffa; border: 1px solid rgba(6, 214, 160, 0.2); }
+        .summary-item.exp { background: #fff5f5; border: 1px solid rgba(239, 71, 111, 0.2); }
+        
+        .sum-label { 
+            font-size: 11px; color: #666; margin-bottom: 6px; 
+            text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;
+        }
+        .sum-val { font-size: 20px; font-weight: 800; letter-spacing: -0.5px;}
+        .summary-item.inc .sum-val { color: var(--success); }
+        .summary-item.exp .sum-val { color: var(--danger); }
+
+        /* Transactions */
+        .trans-controls { display: flex; gap: 10px; margin-bottom: 15px; }
+        .trans-type-label {
+            flex: 1; text-align: center; padding: 12px; border: 1px solid #e0e0e0; border-radius: 12px;
+            cursor: pointer; font-weight: 600; font-size: 13px; transition: 0.2s;
+        }
+        input[type="radio"]:checked + .lbl-exp { background: var(--danger); color: white; border-color: var(--danger); }
+        input[type="radio"]:checked + .lbl-inc { background: var(--success); color: white; border-color: var(--success); }
+        
+        .btn-action {
+            width: 100%; padding: 14px; background: var(--text-main); color: white; font-weight: 700;
+            border: none; border-radius: 12px; cursor: pointer; margin-top: 10px; transition: 0.2s;
+        }
+        .btn-action:hover { background: #000; transform: translateY(-2px); }
+
+        .trans-list { list-style: none; padding: 0; margin-top: 20px; max-height: 300px; overflow-y: auto; }
+        .trans-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed #eee;
+        }
+        .trans-amt { font-weight: 700; }
+        .c-red { color: var(--danger); } .c-green { color: var(--success); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        @media (max-width: 992px) {
+            .container { grid-template-columns: 1fr; }
+            .sidebar { flex-direction: row; flex-wrap: wrap; }
+            .card { flex: 1; min-width: 300px; }
+            .header-card { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .dashboard-row { grid-template-columns: 1fr; }
+            .month-grid { grid-template-columns: 1fr 1fr; } /* Mobile 2 cột */
+            .sidebar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <aside class="sidebar">
+        <div class="card" style="text-align: center;">
+            <div class="avatar-box">
+                <img src="619254980_844522441914604_8612711126387999531_n.jpg" class="avatar-img" alt="Chi Min" onerror="this.src='https://ui-avatars.com/api/?name=Chi+Min&background=4361ee&color=fff&size=128'">
+                <div class="badge-vip">PRO</div>
+            </div>
+            <h2 style="margin: 0 0 5px 0; font-size: 20px;">Chi Min</h2>
+            <p style="margin: 0 0 20px 0; font-size: 13px; color: #888;">Quản trị tài chính cá nhân</p>
+            
+            <div style="text-align: left; background: #f8f9fa; padding: 15px; border-radius: 15px;">
+                <div class="info-row"><i class="fas fa-birthday-cake"></i> <span id="age"></span> (02/07/2005)</div>
+                <div class="info-row"><i class="fas fa-id-card"></i> 048205005609</div>
+                <div class="info-row"><i class="fas fa-graduation-cap"></i> 29219421553</div>
+                <div class="info-row"><i class="fas fa-university"></i> Vietcombank - Đà Nẵng</div>
+            </div>
+        </div>
+        <!-- Deleted Note & Old Forecast List -->
+    </aside>
+
+    <main class="main-content">
+        
+        <div class="card header-card">
+            <i class="fas fa-wallet header-bg-icon"></i>
+            <div>
+                <div class="nw-label">Tổng Tài Sản Ròng (Net Worth)</div>
+                <div class="nw-amount" id="netWorth">0 ₫</div>
+                <div style="font-size: 13px; opacity: 0.9;" id="todayDate">...</div>
+            </div>
+            
+            <div class="goal-box">
+                <div class="nw-label" style="font-size: 11px;">Mục tiêu năm 2026</div>
+                <div style="font-weight: 700; font-size: 18px;" id="totalForecastHeader">0 ₫</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="goalProgress"></div>
+                </div>
+                <div class="goal-text">
+                    <span>Đã đạt: <b id="percentGoal">0%</b></span>
+                    <span id="gapGoal">Còn thiếu: 0 ₫</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-row">
+            <div class="card">
+                <div class="section-title"><i class="fas fa-pen-fancy"></i> Cập nhật Tài sản</div>
+                <div class="input-grid">
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="input-box box-cash">
+                            <span class="input-label">Tiền lẻ (Ví)</span>
+                            <input type="text" id="cashOdd" class="clean-input" placeholder="0" oninput="updateAll()">
+                        </div>
+                        <div class="input-box box-cash">
+                            <span class="input-label">Tiền chẵn (Cọc)</span>
+                            <input type="text" id="cashEven" class="clean-input" placeholder="0" oninput="updateAll()">
+                        </div>
+                    </div>
+                    
+                    <div class="input-box box-bank">
+                        <span class="input-label">Vietcombank</span>
+                        <input type="text" id="bank" class="clean-input" placeholder="0" oninput="updateAll()">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="input-box box-rec">
+                            <span class="input-label"><i class="fas fa-hand-holding-usd"></i> Phải thu (Tiền mặt)</span>
+                            <input type="text" id="recCash" class="clean-input" placeholder="0" oninput="updateAll()">
+                        </div>
+                        <div class="input-box box-rec">
+                            <span class="input-label"><i class="fas fa-university"></i> Phải thu (Bank)</span>
+                            <input type="text" id="recBank" class="clean-input" placeholder="0" oninput="updateAll()">
+                        </div>
+                    </div>
+
+                    <hr style="border:0; border-top:1px dashed #eee; margin: 5px 0;">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="input-box box-debt">
+                            <span class="input-label">Nợ Shopee</span>
+                            <input type="text" id="shopee" class="clean-input" placeholder="0" oninput="updateAll()">
+                        </div>
+                        <div class="input-box box-debt">
+                            <span class="input-label">Nợ Khác</span>
+                            <input type="text" id="debt" class="clean-input" placeholder="0" oninput="updateAll()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REPLACED CHART WITH NEW GOAL GRID -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px">
+                     <div class="section-title" style="margin:0"><i class="fas fa-calendar-alt"></i> Mục Tiêu Tích Lũy 2026</div>
+                     <div style="font-weight:800; color:var(--primary)" id="totalForecastDisplay">0 ₫</div>
+                </div>
+                <div class="month-grid" id="forecastContainer">
+                    <!-- JS injects 12 months here -->
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title"><i class="fas fa-list-ul"></i> Nhật Ký Giao Dịch</div>
+            
+            <div class="trans-summary">
+                <div class="summary-item inc">
+                    <div class="sum-label"><i class="fas fa-arrow-up"></i> Tổng Thu Nhập</div>
+                    <div class="sum-val" id="sumInc">0 ₫</div>
+                </div>
+                <div class="summary-item exp">
+                    <div class="sum-label"><i class="fas fa-arrow-down"></i> Tổng Chi Tiêu</div>
+                    <div class="sum-val" id="sumExp">0 ₫</div>
+                </div>
+            </div>
+
+            <div class="trans-controls">
+                <input type="radio" name="ttype" id="tExp" value="expense" checked hidden>
+                <label for="tExp" class="trans-type-label lbl-exp"><i class="fas fa-arrow-down"></i> Chi tiêu</label>
+
+                <input type="radio" name="ttype" id="tInc" value="income" hidden>
+                <label for="tInc" class="trans-type-label lbl-inc"><i class="fas fa-arrow-up"></i> Thu nhập</label>
+            </div>
+
+            <div style="display:flex; gap: 10px;">
+                <input type="text" id="tDesc" class="input-box" style="flex:2; border-radius:10px" placeholder="Nội dung...">
+                <input type="text" id="tAmt" class="input-box" style="flex:1; border-radius:10px; font-weight:bold" placeholder="Số tiền" oninput="formatMe(this)">
+            </div>
+            
+            <button class="btn-action" onclick="addTrans()">LƯU GIAO DỊCH</button>
+
+            <ul class="trans-list" id="transList"></ul>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    // --- UTILS ---
+    const formatter = new Intl.NumberFormat('vi-VN');
+    function formatNum(num) { return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+    function cleanNum(str) { return parseFloat(str.replace(/\./g, '').replace(/,/g, '')) || 0; }
+
+    // --- INIT ---
+    window.onload = function() {
+        document.getElementById('age').innerText = (new Date().getFullYear() - 2005) + " tuổi";
+        document.getElementById('todayDate').innerText = new Date().toLocaleDateString('vi-VN', {weekday: 'long', day:'numeric', month:'long', year:'numeric'});
+        
+        renderForecast();
+        
+        // Load Data Assets
+        const a = JSON.parse(localStorage.getItem('cm_ult_assets_v2'));
+        if(a) {
+            ['cashOdd', 'cashEven', 'bank', 'recCash', 'recBank', 'shopee', 'debt'].forEach(k => {
+                if(a[k]) document.getElementById(k).value = formatNum(a[k]);
+            });
+        }
+
+        // Load Forecast Data
+        const f = JSON.parse(localStorage.getItem('cm_ult_future'));
+        if(f) {
+            for(let i=1; i<=12; i++) {
+                if(f[i]) document.getElementById(`f_${i}`).value = formatNum(f[i]);
+            }
+        }
+        
+        updateAll();
+        renderTrans();
+    };
+
+    // --- FORECAST UI (GRID) ---
+    function renderForecast() {
+        const box = document.getElementById('forecastContainer');
+        box.innerHTML = '';
+        for(let i=1; i<=12; i++) {
+            box.innerHTML += `
+                <div class="month-item">
+                    <span class="month-label">Tháng ${i}</span>
+                    <input type="text" id="f_${i}" class="month-input" placeholder="0" oninput="updateAll()">
+                </div>`;
+        }
+    }
+
+    // --- MAIN UPDATE LOGIC ---
+    function updateAll() {
+        // 1. Get Values
+        const cashOdd = cleanNum(document.getElementById('cashOdd').value);
+        const cashEven = cleanNum(document.getElementById('cashEven').value);
+        const bank = cleanNum(document.getElementById('bank').value);
+        
+        // Receivables
+        const recCash = cleanNum(document.getElementById('recCash').value);
+        const recBank = cleanNum(document.getElementById('recBank').value);
+
+        const shopee = cleanNum(document.getElementById('shopee').value);
+        const debt = cleanNum(document.getElementById('debt').value);
+
+        // Format Inputs
+        ['cashOdd', 'cashEven', 'bank', 'recCash', 'recBank', 'shopee', 'debt'].forEach(id => {
+            let el = document.getElementById(id);
+            if(el.value) el.value = formatNum(el.value.replace(/\./g,''));
+        });
+
+        // Calculations
+        const totalCash = cashOdd + cashEven;
+        const totalRec = recCash + recBank;
+        const totalDebt = shopee + debt;
+        const netWorth = (totalCash + bank + totalRec) - totalDebt;
+
+        // Display Stats
+        document.getElementById('netWorth').innerText = formatNum(netWorth) + ' ₫';
+
+        // Save Assets
+        localStorage.setItem('cm_ult_assets_v2', JSON.stringify({
+            cashOdd, cashEven, bank, recCash, recBank, shopee, debt
+        }));
+
+        // 2. Forecast & Goal Sync
+        let futureSum = 0;
+        let futureData = {};
+        for(let i=1; i<=12; i++) {
+            let el = document.getElementById(`f_${i}`);
+            let val = cleanNum(el.value);
+            futureSum += val;
+            futureData[i] = el.value.replace(/\./g,'');
+            if(el.value) el.value = formatNum(el.value.replace(/\./g,''));
+        }
+        
+        document.getElementById('totalForecastDisplay').innerText = formatNum(futureSum) + ' ₫';
+        document.getElementById('totalForecastHeader').innerText = formatNum(futureSum) + ' ₫';
+        localStorage.setItem('cm_ult_future', JSON.stringify(futureData));
+
+        // Update Progress Bar
+        let percent = 0;
+        if(futureSum > 0) {
+            percent = (netWorth / futureSum) * 100;
+            if(percent > 100) percent = 100;
+            if(percent < 0) percent = 0; 
+        }
+        document.getElementById('goalProgress').style.width = percent + '%';
+        document.getElementById('percentGoal').innerText = percent.toFixed(1) + '%';
+        
+        const gap = futureSum - netWorth;
+        const gapText = gap > 0 ? formatNum(gap) + ' ₫' : 'Đã hoàn thành!';
+        document.getElementById('gapGoal').innerText = (gap > 0 ? 'Còn thiếu: ' : '') + gapText;
+    }
+
+    // --- TRANSACTIONS ---
+    let transactions = JSON.parse(localStorage.getItem('cm_ult_trans')) || [];
+
+    function formatMe(el) { if(el.value) el.value = formatNum(el.value.replace(/\./g,'')); }
+
+    function addTrans() {
+        const desc = document.getElementById('tDesc').value;
+        const amt = cleanNum(document.getElementById('tAmt').value);
+        const type = document.querySelector('input[name="ttype"]:checked').value;
+        
+        if(!desc || !amt) return alert("Nhập thiếu thông tin!");
+
+        transactions.unshift({id: Date.now(), desc, amt, type, date: new Date().toISOString()});
+        saveTrans();
+        document.getElementById('tDesc').value = '';
+        document.getElementById('tAmt').value = '';
+    }
+
+    function deleteTrans(id) {
+        if(confirm("Xóa giao dịch này?")) {
+            transactions = transactions.filter(t => t.id !== id);
+            saveTrans();
+        }
+    }
+
+    function saveTrans() {
+        localStorage.setItem('cm_ult_trans', JSON.stringify(transactions));
+        renderTrans();
+    }
+
+    function renderTrans() {
+        let totalInc = 0;
+        let totalExp = 0;
+        transactions.forEach(t => {
+            if (t.type === 'income') totalInc += t.amt;
+            else totalExp += t.amt;
+        });
+        
+        document.getElementById('sumInc').innerText = '+' + formatNum(totalInc) + ' ₫';
+        document.getElementById('sumExp').innerText = '-' + formatNum(totalExp) + ' ₫';
+
+        const list = document.getElementById('transList');
+        list.innerHTML = '';
+        transactions.slice(0, 20).forEach(t => {
+            const isExp = t.type === 'expense';
+            list.innerHTML += `
+                <li class="trans-item">
+                    <div>
+                        <div style="font-weight:600">${t.desc}</div>
+                        <div style="font-size:11px; color:#888">${new Date(t.date).toLocaleDateString('vi-VN')}</div>
+                    </div>
+                    <div>
+                        <span class="trans-amt ${isExp ? 'c-red' : 'c-green'}">
+                            ${isExp ? '-' : '+'}${formatNum(t.amt)}
+                        </span>
+                        <i class="fas fa-trash" style="margin-left:10px; color:#ddd; cursor:pointer" onclick="deleteTrans(${t.id})"></i>
+                    </div>
+                </li>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
